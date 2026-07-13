@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamil Keyboard Mapper — R.Rizwinth</title>
+<style>
+  :root{
+    --bg:#0b0f17;
+    --panel:#121826;
+    --panel2:#161f30;
+    --accent:#4fd1c5;
+    --accent2:#a78bfa;
+    --text:#e6eefc;
+    --muted:#8ba0c0;
+    --danger:#f87171;
+    --border:#233047;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',Roboto,Arial,sans-serif;
+    background:radial-gradient(circle at 20% -10%, #1a2740 0%, var(--bg) 45%);
+    color:var(--text);
+    min-height:100vh;
+    padding:20px;
+  }
+  header{
+    text-align:center;
+    margin-bottom:24px;
+  }
+  header h1{
+    margin:0;
+    font-size:1.8rem;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p{
+    margin:6px 0 0;
+    color:var(--muted);
+    font-size:0.9rem;
+  }
+  .credit{
+    color:var(--accent2);
+    font-weight:600;
+  }
+  .container{
+    max-width:1100px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:20px;
+  }
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px 20px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.35);
+  }
+  .card h2{
+    margin:0 0 14px;
+    font-size:1.1rem;
+    color:var(--accent);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+  input[type=text], textarea, select{
+    background:#0d1420;
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:0.95rem;
+    outline:none;
+    transition:border 0.2s;
+  }
+  input[type=text]:focus, textarea:focus, select:focus{
+    border-color:var(--accent);
+  }
+  textarea{
+    width:100%;
+    min-height:160px;
+    resize:vertical;
+    font-size:1.05rem;
+    line-height:1.5;
+  }
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+    padding:10px 16px;
+    font-size:0.9rem;
+    font-weight:600;
+    color:#04121a;
+    background:linear-gradient(135deg,var(--accent),#38bdf8);
+    transition:transform 0.15s, opacity 0.15s;
+  }
+  button:hover{ transform:translateY(-1px); opacity:0.92; }
+  button.secondary{
+    background:#1e293b;
+    color:var(--text);
+    border:1px solid var(--border);
+  }
+  button.danger{
+    background:linear-gradient(135deg,#f87171,#ef4444);
+    color:#fff;
+  }
+  button.ghost{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--muted);
+  }
+  .mapping-form{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+  .mapping-form input[type=text]{ width:140px; }
+  .mapping-form input#tamilInput{ width:160px; font-size:1.2rem; }
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:12px;
+    font-size:0.9rem;
+  }
+  th, td{
+    padding:8px 10px;
+    border-bottom:1px solid var(--border);
+    text-align:left;
+  }
+  th{
+    color:var(--muted);
+    font-weight:600;
+    position:sticky;
+    top:0;
+    background:var(--panel2);
+  }
+  td.tamil-cell{ font-size:1.2rem; }
+  .table-wrap{
+    max-height:340px;
+    overflow-y:auto;
+    border:1px solid var(--border);
+    border-radius:10px;
+  }
+  .actions-cell button{
+    padding:5px 10px;
+    font-size:0.8rem;
+    margin-right:6px;
+  }
+  .toolbar{
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:8px;
+  }
+  .mode-toggle{
+    display:flex;
+    gap:8px;
+  }
+  .mode-toggle button{
+    background:#1e293b;
+    color:var(--muted);
+    border:1px solid var(--border);
+  }
+  .mode-toggle button.active{
+    background:linear-gradient(135deg,var(--accent2),#818cf8);
+    color:#fff;
+    border-color:transparent;
+  }
+  .convert-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  @media (max-width:800px){
+    .convert-grid{ grid-template-columns:1fr; }
+  }
+  .panel-label{
+    font-size:0.8rem;
+    color:var(--muted);
+    margin-bottom:6px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+  }
+  .btn-row{
+    margin-top:10px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .count-badge{
+    background:#0d1420;
+    border:1px solid var(--border);
+    color:var(--accent);
+    border-radius:20px;
+    padding:2px 10px;
+    font-size:0.75rem;
+    margin-left:6px;
+  }
+  .empty-msg{
+    color:var(--muted);
+    text-align:center;
+    padding:20px;
+    font-size:0.9rem;
+  }
+  footer{
+    text-align:center;
+    margin-top:20px;
+    color:var(--muted);
+    font-size:0.8rem;
+    padding-bottom:20px;
+  }
+  input#searchBox{ flex:1; min-width:180px; }
+  .hidden-file{ display:none; }
+  .swap-btn{
+    background:#1e293b;
+    border:1px solid var(--border);
+    color:var(--accent2);
+    align-self:center;
+  }
+</style>
+<!-- ================= FIREBASE (CLOUD SYNC ENABLED) ================= -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- ===================================================================== -->
+</head>
+<body>
+
+<header>
+  <h1 id="logoClick" style="cursor:pointer; user-select:none;">Tamil Keyboard Mapper</h1>
+  <p>Fully offline · Custom key mapping · Live conversion &nbsp;|&nbsp; Project By :- <span class="credit">R.Rizwinth</span></p>
+  <p id="adminHint" style="font-size:0.75rem; color:var(--muted); opacity:0.6;">🔒 Memory Manager is admin-only</p>
+</header>
+
+<!-- Admin Password Modal -->
+<div id="adminModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center;">
+  <div class="card" style="max-width:340px; width:90%; text-align:center;">
+    <h2 style="justify-content:center;">🔐 Admin Access</h2>
+    <p style="color:var(--muted); font-size:0.85rem; margin-top:-6px;">Enter password to unlock Memory Manager</p>
+    <input type="password" id="adminPasswordInput" placeholder="Password" style="width:100%; margin:10px 0;">
+    <div class="btn-row" style="justify-content:center;">
+      <button id="adminSubmitBtn">Unlock</button>
+      <button class="secondary" id="adminCancelBtn">Cancel</button>
+    </div>
+    <p id="adminError" style="color:var(--danger); font-size:0.8rem; display:none;">Incorrect password.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Memory Manager (Admin Only) -->
+  <div class="card" id="memoryManagerCard" style="display:none;">
+    <h2>🧠 Memory Manager <span class="count-badge" id="mapCount">0 mappings</span>
+      <button class="ghost" id="lockAgainBtn" style="margin-left:auto; font-size:0.75rem; padding:6px 10px;">🔒 Lock</button>
+    </h2>
+    <div class="mapping-form">
+      <input type="text" id="englishInput" placeholder="English key (e.g. F)" maxlength="10">
+      <input type="text" id="tamilInput" placeholder="Tamil text (e.g. கு)">
+      <button id="saveMapBtn">➕ Add Mapping</button>
+      <button id="cancelEditBtn" class="secondary hidden-file" style="display:none;">✖ Cancel Edit</button>
+    </div>
+
+    <div class="toolbar" style="margin-top:16px;">
+      <input type="text" id="searchBox" placeholder="🔍 Search mappings...">
+      <div class="btn-row">
+        <button class="secondary" id="exportBtn">⬇ Export JSON</button>
+        <button class="secondary" id="importBtn">⬆ Import JSON</button>
+        <input type="file" id="importFile" accept=".json" class="hidden-file">
+        <button class="danger" id="clearAllBtn">🗑 Delete All</button>
+        <button class="secondary" id="cloudSaveBtn" title="Requires Firebase setup">☁ Save to Cloud</button>
+        <button class="secondary" id="cloudLoadBtn" title="Requires Firebase setup">☁ Load from Cloud</button>
+      </div>
+    </div>
+    <p id="cloudStatus" style="font-size:0.75rem; color:var(--muted); margin:6px 0 0;"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>English Key</th><th>Tamil Text</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="mapTableBody"></tbody>
+      </table>
+      <div id="emptyMsg" class="empty-msg" style="display:none;">No mappings yet. Add your first mapping above.</div>
+    </div>
+  </div>
+
+  <!-- Converter -->
+  <div class="card">
+    <h2>🔤 Live Converter</h2>
+    <div class="mode-toggle" style="margin-bottom:14px;">
+      <button id="modeEnToTa" class="active">English → Tamil</button>
+      <button id="modeTaToEn">Tamil → English</button>
+    </div>
+
+    <div class="convert-grid">
+      <div>
+        <div class="panel-label" id="inputLabel">Type English</div>
+        <textarea id="inputText" placeholder="Start typing here..."></textarea>
+        <div class="btn-row">
+          <button class="secondary" id="pasteBtn">📋 Paste</button>
+          <button class="ghost" id="clearInputBtn">🧹 Clear</button>
+        </div>
+      </div>
+      <div>
+        <div class="panel-label" id="outputLabel">Tamil Output</div>
+        <textarea id="outputText" placeholder="Converted text appears here..." readonly></textarea>
+        <div class="btn-row">
+          <button class="secondary" id="copyBtn">📄 Copy</button>
+          <button class="secondary" id="downloadBtn">⬇ Download Text</button>
+          <button class="ghost" id="clearOutputBtn">🧹 Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Everything runs locally in your browser — no internet required. &nbsp;•&nbsp; Project By :- R.Rizwinth</footer>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'tamilKeyboardMappings';
+  let mappings = [];
+  let editingIndex = -1;
+  let mode = 'enToTa'; // or 'taToEn'
+
+  const els = {
+    englishInput: document.getElementById('englishInput'),
+    tamilInput: document.getElementById('tamilInput'),
+    saveMapBtn: document.getElementById('saveMapBtn'),
+    cancelEditBtn: document.getElementById('cancelEditBtn'),
+    searchBox: document.getElementById('searchBox'),
+    exportBtn: document.getElementById('exportBtn'),
+    importBtn: document.getElementById('importBtn'),
+    importFile: document.getElementById('importFile'),
+    clearAllBtn: document.getElementById('clearAllBtn'),
+    mapTableBody: document.getElementById('mapTableBody'),
+    emptyMsg: document.getElementById('emptyMsg'),
+    mapCount: document.getElementById('mapCount'),
+    modeEnToTa: document.getElementById('modeEnToTa'),
+    modeTaToEn: document.getElementById('modeTaToEn'),
+    inputText: document.getElementById('inputText'),
+    outputText: document.getElementById('outputText'),
+    inputLabel: document.getElementById('inputLabel'),
+    outputLabel: document.getElementById('outputLabel'),
+    pasteBtn: document.getElementById('pasteBtn'),
+    copyBtn: document.getElementById('copyBtn'),
+    downloadBtn: document.getElementById('downloadBtn'),
+    clearInputBtn: document.getElementById('clearInputBtn'),
+    clearOutputBtn: document.getElementById('clearOutputBtn'),
+  };
+
+  // ---------- Default Seed Mappings (used only if no saved data exists) ----------
+  const DEFAULT_MAPPINGS = [
+    {english:"1", tamil:"1"}, {english:"2", tamil:"2"}, {english:"3", tamil:"3"},
+    {english:"4", tamil:"4"}, {english:"5", tamil:"5"}, {english:"6", tamil:"6"},
+    {english:"7", tamil:"7"}, {english:"8", tamil:"8"}, {english:"9", tamil:"9"}, {english:"0", tamil:"0"},
+
+    {english:"A", tamil:"ய"}, {english:"B", tamil:"டி"}, {english:"C", tamil:"உ"},
+    {english:"D", tamil:"ன"}, {english:"E", tamil:"ந"}, {english:"F", tamil:"க"},
+    {english:"G", tamil:"ப"}, {english:"H", tamil:"ா"}, {english:"I", tamil:"ை"},
+    {english:"J", tamil:"த"}, {english:"K", tamil:"ம"}, {english:"L", tamil:"ட"},
+    {english:"M", tamil:"அ"}, {english:"O", tamil:"ழ"}, {english:"P", tamil:"ி"},
+    {english:"Q", tamil:"ங"}, {english:"R", tamil:"ச"}, {english:"S", tamil:"ள"},
+    {english:"T", tamil:"வ"}, {english:"U", tamil:"ர"}, {english:"V", tamil:"எ"},
+    {english:"W", tamil:"ற"}, {english:"X", tamil:"ஒ"}, {english:"Y", tamil:"ல"},
+    {english:"Z", tamil:"ண"},
+
+    {english:"#", tamil:"சூ"}, {english:"$", tamil:"கூ"}, {english:"%", tamil:"மூ"},
+    {english:"^", tamil:"டூ"}, {english:"&", tamil:"ரூ"}, {english:"*", tamil:"ழூ"},
+
+    {english:"Shift+A", tamil:"யு"}, {english:"Shift+B", tamil:"டீ"}, {english:"Shift+C", tamil:"ஊ"},
+    {english:"Shift+D", tamil:"னு"}, {english:"Shift+E", tamil:"நு"}, {english:"Shift+F", tamil:"கு"},
+    {english:"Shift+G", tamil:"பு"}, {english:"Shift+I", tamil:"ஐ"}, {english:"Shift+J", tamil:"து"},
+    {english:"Shift+K", tamil:"மு"}, {english:"Shift+L", tamil:"டு"}, {english:"Shift+M", tamil:"ஆ"},
+    {english:"Shift+O", tamil:"ழு"}, {english:"Shift+Q", tamil:"ஞ"}, {english:"Shift+R", tamil:"சு"},
+    {english:"Shift+S", tamil:"ளு"}, {english:"Shift+T", tamil:"வு"}, {english:"Shift+U", tamil:"ரு"},
+    {english:"Shift+V", tamil:"ஏ"}, {english:"Shift+W", tamil:"று"}, {english:"Shift+X", tamil:"ஓ"},
+    {english:"Shift+Y", tamil:"லு"}, {english:"Shift+Z", tamil:"ணு"},
+
+    {english:",", tamil:"இ"}, {english:"Shift+,", tamil:"ஈ"}
+  ];
+
+  // ---------- Storage ----------
+  function loadMappings(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw === null){
+        // first-ever load: seed with defaults
+        mappings = DEFAULT_MAPPINGS.slice();
+        saveMappings();
+      } else {
+        mappings = JSON.parse(raw);
+        if(!Array.isArray(mappings)) mappings = [];
+      }
+    }catch(e){
+      mappings = [];
+    }
+  }
+  function saveMappings(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(mappings));
+  }
+
+  // ---------- Render Table ----------
+  function renderTable(filter){
+    const term = (filter||'').trim().toLowerCase();
+    const list = mappings
+      .map((m, idx) => ({...m, idx}))
+      .filter(m => !term || m.english.toLowerCase().includes(term) || m.tamil.includes(term));
+
+    els.mapTableBody.innerHTML = '';
+    if(list.length === 0){
+      els.emptyMsg.style.display = 'block';
+    } else {
+      els.emptyMsg.style.display = 'none';
+      list.forEach(m => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><code>${escapeHtml(m.english)}</code></td>
+          <td class="tamil-cell">${escapeHtml(m.tamil)}</td>
+          <td class="actions-cell">
+            <button class="secondary edit-btn" data-idx="${m.idx}">✏ Edit</button>
+            <button class="danger del-btn" data-idx="${m.idx}">🗑 Delete</button>
+          </td>`;
+        els.mapTableBody.appendChild(tr);
+      });
+    }
+    els.mapCount.textContent = `${mappings.length} mapping${mappings.length===1?'':'s'}`;
+
+    els.mapTableBody.querySelectorAll('.edit-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=> startEdit(parseInt(btn.dataset.idx)));
+    });
+    els.mapTableBody.querySelectorAll('.del-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=> deleteMapping(parseInt(btn.dataset.idx)));
+    });
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  // ---------- CRUD ----------
+  function addOrUpdateMapping(){
+    const english = els.englishInput.value;
+    const tamil = els.tamilInput.value;
+    if(!english || !tamil){
+      alert('Please fill both English key and Tamil text.');
+      return;
+    }
+    if(editingIndex >= 0){
+      mappings[editingIndex] = {english, tamil};
+      editingIndex = -1;
+      els.saveMapBtn.textContent = '➕ Add Mapping';
+      els.cancelEditBtn.style.display = 'none';
+    } else {
+      // prevent exact duplicate english key
+      const dupIdx = mappings.findIndex(m => m.english === english);
+      if(dupIdx >= 0){
+        if(!confirm(`"${english}" already exists (→ ${mappings[dupIdx].tamil}). Overwrite it?`)){
+          return;
+        }
+        mappings[dupIdx] = {english, tamil};
+      } else {
+        mappings.push({english, tamil});
+      }
+    }
+    saveMappings();
+    els.englishInput.value = '';
+    els.tamilInput.value = '';
+    els.englishInput.focus();
+    renderTable(els.searchBox.value);
+    convertText();
+  }
+
+  function startEdit(idx){
+    const m = mappings[idx];
+    if(!m) return;
+    els.englishInput.value = m.english;
+    els.tamilInput.value = m.tamil;
+    editingIndex = idx;
+    els.saveMapBtn.textContent = '💾 Update Mapping';
+    els.cancelEditBtn.style.display = 'inline-block';
+    els.englishInput.focus();
+  }
+
+  function cancelEdit(){
+    editingIndex = -1;
+    els.englishInput.value = '';
+    els.tamilInput.value = '';
+    els.saveMapBtn.textContent = '➕ Add Mapping';
+    els.cancelEditBtn.style.display = 'none';
+  }
+
+  function deleteMapping(idx){
+    if(!confirm('Delete this mapping?')) return;
+    mappings.splice(idx, 1);
+    saveMappings();
+    renderTable(els.searchBox.value);
+    convertText();
+  }
+
+  function clearAll(){
+    if(mappings.length === 0) return;
+    if(!confirm('Delete ALL mappings? This cannot be undone.')) return;
+    mappings = [];
+    saveMappings();
+    renderTable('');
+    convertText();
+  }
+
+  // ---------- Import / Export ----------
+  function exportMappings(){
+    const blob = new Blob([JSON.stringify(mappings, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'tamil-keyboard-mappings.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function importMappings(file){
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try{
+        const data = JSON.parse(e.target.result);
+        if(!Array.isArray(data)) throw new Error('Invalid format');
+        const valid = data.filter(d => d && typeof d.english === 'string' && typeof d.tamil === 'string');
+        if(valid.length === 0){
+          alert('No valid mappings found in file.');
+          return;
+        }
+        const mode = confirm(`Found ${valid.length} mappings. Click OK to MERGE with existing, or Cancel to REPLACE all.`);
+        if(mode){
+          valid.forEach(v => {
+            const idx = mappings.findIndex(m => m.english === v.english);
+            if(idx >= 0) mappings[idx] = v; else mappings.push(v);
+          });
+        } else {
+          mappings = valid;
+        }
+        saveMappings();
+        renderTable(els.searchBox.value);
+        convertText();
+        alert('Import successful!');
+      }catch(err){
+        alert('Failed to import: invalid JSON file.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ---------- Conversion ----------
+  function buildEnToTaMap(){
+    const map = {};
+    mappings.forEach(m => { map[m.english] = m.tamil; });
+    return map;
+  }
+  function buildTaToEnMap(){
+    const map = {};
+    mappings.forEach(m => { if(!(m.tamil in map)) map[m.tamil] = m.english; });
+    return map;
+  }
+
+  function convertEnglishToTamil(text){
+    const map = buildEnToTaMap();
+    const keys = Object.keys(map).sort((a,b)=> b.length - a.length);
+    if(keys.length === 0) return text;
+    let result = '';
+    let i = 0;
+    while(i < text.length){
+      let matched = false;
+      for(const k of keys){
+        if(k.length && text.substr(i, k.length) === k){
+          result += map[k];
+          i += k.length;
+          matched = true;
+          break;
+        }
+      }
+      if(!matched){
+        result += text[i];
+        i += 1;
+      }
+    }
+    return result;
+  }
+
+  function convertTamilToEnglish(text){
+    const map = buildTaToEnMap();
+    const keys = Object.keys(map).sort((a,b)=> b.length - a.length);
+    if(keys.length === 0) return text;
+    let result = '';
+    let i = 0;
+    while(i < text.length){
+      let matched = false;
+      for(const k of keys){
+        if(k.length && text.substr(i, k.length) === k){
+          result += map[k];
+          i += k.length;
+          matched = true;
+          break;
+        }
+      }
+      if(!matched){
+        result += text[i];
+        i += 1;
+      }
+    }
+    return result;
+  }
+
+  function convertText(){
+    const input = els.inputText.value;
+    if(mode === 'enToTa'){
+      els.outputText.value = convertEnglishToTamil(input);
+    } else {
+      els.outputText.value = convertTamilToEnglish(input);
+    }
+  }
+
+  function setMode(newMode){
+    mode = newMode;
+    if(mode === 'enToTa'){
+      els.modeEnToTa.classList.add('active');
+      els.modeTaToEn.classList.remove('active');
+      els.inputLabel.textContent = 'Type English';
+      els.outputLabel.textContent = 'Tamil Output';
+    } else {
+      els.modeTaToEn.classList.add('active');
+      els.modeEnToTa.classList.remove('active');
+      els.inputLabel.textContent = 'Type Tamil';
+      els.outputLabel.textContent = 'English Output';
+    }
+    convertText();
+  }
+
+  // ---------- Buttons ----------
+  els.saveMapBtn.addEventListener('click', addOrUpdateMapping);
+  els.cancelEditBtn.addEventListener('click', cancelEdit);
+  els.searchBox.addEventListener('input', () => renderTable(els.searchBox.value));
+  els.exportBtn.addEventListener('click', exportMappings);
+  els.importBtn.addEventListener('click', () => els.importFile.click());
+  els.importFile.addEventListener('change', (e) => {
+    if(e.target.files[0]) importMappings(e.target.files[0]);
+    e.target.value = '';
+  });
+  els.clearAllBtn.addEventListener('click', clearAll);
+
+  els.modeEnToTa.addEventListener('click', () => setMode('enToTa'));
+  els.modeTaToEn.addEventListener('click', () => setMode('taToEn'));
+
+  els.inputText.addEventListener('input', convertText);
+
+  els.pasteBtn.addEventListener('click', async () => {
+    try{
+      const text = await navigator.clipboard.readText();
+      els.inputText.value += text;
+      convertText();
+    }catch(e){
+      alert('Clipboard paste not available. Please paste manually with Ctrl+V.');
+    }
+  });
+
+  els.copyBtn.addEventListener('click', async () => {
+    try{
+      await navigator.clipboard.writeText(els.outputText.value);
+      els.copyBtn.textContent = '✅ Copied!';
+      setTimeout(()=> els.copyBtn.textContent = '📄 Copy', 1200);
+    }catch(e){
+      els.outputText.select();
+      document.execCommand('copy');
+    }
+  });
+
+  els.downloadBtn.addEventListener('click', () => {
+    const blob = new Blob([els.outputText.value], {type:'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'converted-text.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  els.clearInputBtn.addEventListener('click', () => {
+    els.inputText.value = '';
+    convertText();
+  });
+  els.clearOutputBtn.addEventListener('click', () => {
+    els.outputText.value = '';
+  });
+
+  els.englishInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){ e.preventDefault(); els.tamilInput.focus(); }
+  });
+  els.tamilInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){ e.preventDefault(); addOrUpdateMapping(); }
+  });
+
+  // ---------- Admin Unlock ----------
+  const ADMIN_PASSWORD = 'Rizwinth';
+  const memoryManagerCard = document.getElementById('memoryManagerCard');
+  const adminModal = document.getElementById('adminModal');
+  const adminPasswordInput = document.getElementById('adminPasswordInput');
+  const adminSubmitBtn = document.getElementById('adminSubmitBtn');
+  const adminCancelBtn = document.getElementById('adminCancelBtn');
+  const adminError = document.getElementById('adminError');
+  const logoClick = document.getElementById('logoClick');
+  const lockAgainBtn = document.getElementById('lockAgainBtn');
+
+  let clickCount = 0;
+  let clickTimer = null;
+
+  logoClick.addEventListener('click', () => {
+    clickCount++;
+    clearTimeout(clickTimer);
+    clickTimer = setTimeout(() => { clickCount = 0; }, 3000); // reset if paused too long
+    if(clickCount >= 12){
+      clickCount = 0;
+      openAdminModal();
+    }
+  });
+
+  function openAdminModal(){
+    adminModal.style.display = 'flex';
+    adminError.style.display = 'none';
+    adminPasswordInput.value = '';
+    setTimeout(() => adminPasswordInput.focus(), 50);
+  }
+  function closeAdminModal(){
+    adminModal.style.display = 'none';
+  }
+
+  function trySubmitPassword(){
+    if(adminPasswordInput.value === ADMIN_PASSWORD){
+      memoryManagerCard.style.display = 'block';
+      closeAdminModal();
+      memoryManagerCard.scrollIntoView({behavior:'smooth', block:'start'});
+    } else {
+      adminError.style.display = 'block';
+      adminPasswordInput.value = '';
+      adminPasswordInput.focus();
+    }
+  }
+
+  adminSubmitBtn.addEventListener('click', trySubmitPassword);
+  adminCancelBtn.addEventListener('click', closeAdminModal);
+  adminPasswordInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){ e.preventDefault(); trySubmitPassword(); }
+  });
+  adminModal.addEventListener('click', (e) => {
+    if(e.target === adminModal) closeAdminModal();
+  });
+  lockAgainBtn.addEventListener('click', () => {
+    memoryManagerCard.style.display = 'none';
+  });
+
+  // ================= FIREBASE (OPTIONAL CLOUD SYNC) =================
+  // 1. Uncomment the two <script> tags in <head> (search "FIREBASE").
+  // 2. Paste your Firebase project config below (from Firebase Console
+  //    → Project Settings → General → Your apps → SDK setup).
+  // 3. Uncomment the firebase.initializeApp(...) line and the two
+  //    cloudSave/cloudLoad function bodies further down.
+  // The app remains fully offline/local-storage based if this is left as-is.
+
+  // ================= FIREBASE (CLOUD SYNC ENABLED) =================
+  const firebaseConfig = {
+    apiKey: "AIzaSyBlYJQZ1g6pXYkYWj-fbksuORtrXN35anI",
+    authDomain: "lithesh-9aa48.firebaseapp.com",
+    projectId: "lithesh-9aa48",
+    storageBucket: "lithesh-9aa48.firebasestorage.app",
+    messagingSenderId: "64335527807",
+    appId: "1:64335527807:web:fd60b53b23163cf0ffe44a",
+    measurementId: "G-5NRWYBG2VP"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const CLOUD_DOC_PATH = 'tamilKeyboard/mappings'; // collection/document path
+
+  const cloudStatus = document.getElementById('cloudStatus');
+  const cloudSaveBtn = document.getElementById('cloudSaveBtn');
+  const cloudLoadBtn = document.getElementById('cloudLoadBtn');
+
+  async function cloudSave(){
+    try{
+      cloudStatus.textContent = 'Saving to cloud...';
+      const [col, doc] = CLOUD_DOC_PATH.split('/');
+      await db.collection(col).doc(doc).set({ mappings, updatedAt: Date.now() });
+      cloudStatus.textContent = '✅ Saved to cloud successfully.';
+    }catch(err){
+      cloudStatus.textContent = '❌ Cloud save failed: ' + err.message;
+    }
+  }
+
+  async function cloudLoad(){
+    try{
+      cloudStatus.textContent = 'Loading from cloud...';
+      const [col, doc] = CLOUD_DOC_PATH.split('/');
+      const snap = await db.collection(col).doc(doc).get();
+      if(snap.exists && Array.isArray(snap.data().mappings)){
+        if(confirm('Replace local mappings with cloud data?')){
+          mappings = snap.data().mappings;
+          saveMappings();
+          renderTable(els.searchBox.value);
+          convertText();
+          cloudStatus.textContent = '✅ Loaded from cloud successfully.';
+        }
+      } else {
+        cloudStatus.textContent = 'ℹ No cloud data found yet.';
+      }
+    }catch(err){
+      cloudStatus.textContent = '❌ Cloud load failed: ' + err.message;
+    }
+  }
+
+  cloudSaveBtn.addEventListener('click', cloudSave);
+  cloudLoadBtn.addEventListener('click', cloudLoad);
+  // ================= END FIREBASE SECTION =================
+
+  // ---------- Init ----------
+  loadMappings();
+  renderTable('');
+  setMode('enToTa');
+})();
+</script>
+
+</body>
+</html>
