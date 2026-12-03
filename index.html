@@ -1,848 +1,365 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rizwinth Keyboard</title>
+<title>Tamil Keyboard Mapper · R.Rizwinth</title>
 <style>
-  :root{
-    --bg:#0b0f17;
-    --panel:#121826;
-    --panel2:#161f30;
-    --accent:#4fd1c5;
-    --accent2:#a78bfa;
-    --text:#e6eefc;
-    --muted:#8ba0c0;
-    --danger:#f87171;
-    --border:#233047;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    font-family:'Segoe UI',Roboto,Arial,sans-serif;
-    background:radial-gradient(circle at 20% -10%, #1a2740 0%, var(--bg) 45%);
-    color:var(--text);
-    min-height:100vh;
-    padding:20px;
-  }
-  header{
-    text-align:center;
-    margin-bottom:24px;
-  }
-  header h1{
-    margin:0;
-    font-size:1.8rem;
-    background:linear-gradient(90deg,var(--accent),var(--accent2));
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-  }
-  header p{
-    margin:6px 0 0;
-    color:var(--muted);
-    font-size:0.9rem;
-  }
-  .credit{
-    color:var(--accent2);
-    font-weight:600;
-  }
-  .container{
-    max-width:1100px;
-    margin:0 auto;
-    display:grid;
-    grid-template-columns:1fr;
-    gap:20px;
-  }
-  .card{
-    background:linear-gradient(180deg,var(--panel),var(--panel2));
-    border:1px solid var(--border);
-    border-radius:16px;
-    padding:18px 20px;
-    box-shadow:0 8px 24px rgba(0,0,0,0.35);
-  }
-  .card h2{
-    margin:0 0 14px;
-    font-size:1.1rem;
-    color:var(--accent);
-    display:flex;
-    align-items:center;
-    gap:8px;
-  }
-  .row{
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px;
-    align-items:center;
-  }
-  input[type=text], textarea, select{
-    background:#0d1420;
-    border:1px solid var(--border);
-    color:var(--text);
-    border-radius:10px;
-    padding:10px 12px;
-    font-size:0.95rem;
-    outline:none;
-    transition:border 0.2s;
-  }
-  input[type=text]:focus, textarea:focus, select:focus{
-    border-color:var(--accent);
-  }
-  textarea{
-    width:100%;
-    min-height:160px;
-    resize:vertical;
-    font-size:1.05rem;
-    line-height:1.5;
-  }
-  button{
-    cursor:pointer;
-    border:none;
-    border-radius:10px;
-    padding:10px 16px;
-    font-size:0.9rem;
-    font-weight:600;
-    color:#04121a;
-    background:linear-gradient(135deg,var(--accent),#38bdf8);
-    transition:transform 0.15s, opacity 0.15s;
-  }
-  button:hover{ transform:translateY(-1px); opacity:0.92; }
-  button.secondary{
-    background:#1e293b;
-    color:var(--text);
-    border:1px solid var(--border);
-  }
-  button.danger{
-    background:linear-gradient(135deg,#f87171,#ef4444);
-    color:#fff;
-  }
-  button.ghost{
-    background:transparent;
-    border:1px solid var(--border);
-    color:var(--muted);
-  }
-  .mapping-form{
-    display:flex;
-    flex-wrap:wrap;
-    gap:10px;
-    align-items:center;
-  }
-  .mapping-form input[type=text]{ width:140px; }
-  .mapping-form input#tamilInput{ width:160px; font-size:1.2rem; }
-
-  table{
-    width:100%;
-    border-collapse:collapse;
-    margin-top:12px;
-    font-size:0.9rem;
-  }
-  th, td{
-    padding:8px 10px;
-    border-bottom:1px solid var(--border);
-    text-align:left;
-  }
-  th{
-    color:var(--muted);
-    font-weight:600;
-    position:sticky;
-    top:0;
-    background:var(--panel2);
-  }
-  td.tamil-cell{ font-size:1.2rem; }
-  .table-wrap{
-    max-height:340px;
-    overflow-y:auto;
-    border:1px solid var(--border);
-    border-radius:10px;
-  }
-  .actions-cell button{
-    padding:5px 10px;
-    font-size:0.8rem;
-    margin-right:6px;
-  }
-  .toolbar{
-    display:flex;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:10px;
-    margin-bottom:8px;
-  }
-  .mode-toggle{
-    display:flex;
-    gap:8px;
-  }
-  .mode-toggle button{
-    background:#1e293b;
-    color:var(--muted);
-    border:1px solid var(--border);
-  }
-  .mode-toggle button.active{
-    background:linear-gradient(135deg,var(--accent2),#818cf8);
-    color:#fff;
-    border-color:transparent;
-  }
-  .convert-grid{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:16px;
-  }
-  @media (max-width:800px){
-    .convert-grid{ grid-template-columns:1fr; }
-  }
-  .panel-label{
-    font-size:0.8rem;
-    color:var(--muted);
-    margin-bottom:6px;
-    text-transform:uppercase;
-    letter-spacing:0.5px;
-  }
-  .btn-row{
-    margin-top:10px;
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-  }
-  .count-badge{
-    background:#0d1420;
-    border:1px solid var(--border);
-    color:var(--accent);
-    border-radius:20px;
-    padding:2px 10px;
-    font-size:0.75rem;
-    margin-left:6px;
-  }
-  .empty-msg{
-    color:var(--muted);
-    text-align:center;
-    padding:20px;
-    font-size:0.9rem;
-  }
-  footer{
-    text-align:center;
-    margin-top:20px;
-    color:var(--muted);
-    font-size:0.8rem;
-    padding-bottom:20px;
-  }
-  input#searchBox{ flex:1; min-width:180px; }
-  .hidden-file{ display:none; }
-  .swap-btn{
-    background:#1e293b;
-    border:1px solid var(--border);
-    color:var(--accent2);
-    align-self:center;
-  }
+:root{--bg:#000;--bg2:#05070d;--glass:rgba(18,24,38,.65);--card:#0c111c;--b:rgba(120,150,210,.18);--t:#e6eefc;--m:#8ba0c0;--a:#22d3ee;--a2:#8b5cf6;--a3:#3b82f6;--d:#f87171;--ok:#34d399;--g:linear-gradient(135deg,#22d3ee,#3b82f6 55%,#8b5cf6)}
+[data-theme=light]{--bg:#f2f5fb;--bg2:#e8edf7;--glass:rgba(255,255,255,.75);--card:#fff;--b:rgba(60,80,130,.18);--t:#111a2e;--m:#5a6b89}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{font-family:'Segoe UI',Roboto,Arial,sans-serif;background:radial-gradient(circle at 15% -10%,rgba(59,130,246,.18),transparent 45%),radial-gradient(circle at 90% 10%,rgba(139,92,246,.16),transparent 40%),var(--bg);color:var(--t);min-height:100vh}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:20px 14px;background:var(--glass);backdrop-filter:blur(18px);border-right:1px solid var(--b);display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:16px;cursor:pointer;user-select:none}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--g);display:grid;place-items:center;font-size:1.3rem;color:#fff;box-shadow:0 0 22px rgba(59,130,246,.55);flex:none}
+.brand b{display:block;font-size:.95rem;line-height:1.1}.brand small{color:var(--m);font-size:.68rem}
+nav button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:transparent;color:var(--m);border:1px solid transparent;padding:10px 12px;border-radius:12px;font-size:.88rem;font-weight:600;cursor:pointer;transition:.2s}
+nav button:hover{background:rgba(120,150,210,.1);color:var(--t)}
+nav button.on{background:linear-gradient(135deg,rgba(34,211,238,.15),rgba(139,92,246,.18));border-color:var(--b);color:var(--t);box-shadow:0 0 16px rgba(34,211,238,.12)}
+.sp{flex:1}.credit{font-size:.7rem;color:var(--m);text-align:center}.credit span{color:var(--a2);font-weight:700}
+main{padding:22px clamp(14px,3vw,34px) 40px;min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+.top h1{margin:0;font-size:1.5rem;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top p{margin:2px 0 0;color:var(--m);font-size:.82rem}
+.chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--b);background:var(--glass);border-radius:99px;padding:6px 12px;font-size:.76rem;color:var(--m)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.off{background:var(--d);box-shadow:0 0 8px var(--d)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--glass);border:1px solid var(--b);border-radius:16px;padding:14px;backdrop-filter:blur(14px)}
+.stat small{color:var(--m);font-size:.72rem;text-transform:uppercase;letter-spacing:.5px}.stat b{display:block;font-size:1.35rem;margin-top:4px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:var(--glass);border:1px solid var(--b);border-radius:18px;padding:18px;box-shadow:0 10px 34px rgba(0,0,0,.28);backdrop-filter:blur(14px);margin-bottom:16px}
+.card h2{margin:0 0 14px;font-size:1.05rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.view{display:none;animation:in .35s ease}.view.on{display:block}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+input,textarea,select{background:var(--card);border:1px solid var(--b);color:var(--t);border-radius:12px;padding:10px 12px;font-size:.92rem;outline:none;transition:.2s;font-family:inherit;max-width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+textarea{width:100%;min-height:180px;resize:vertical;font-size:1.05rem;line-height:1.55}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;padding:9px 14px;font-size:.84rem;font-weight:700;color:#04121a;background:var(--g);transition:.18s}
+button:hover{transform:translateY(-1px);filter:brightness(1.1);box-shadow:0 6px 18px rgba(34,211,238,.22)}button:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:wait;transform:none}
+button.s{background:var(--card);color:var(--t);border:1px solid var(--b)}button.g{background:transparent;color:var(--m);border:1px solid var(--b)}button.d{background:linear-gradient(135deg,#f87171,#ef4444);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mt{margin-top:10px}
+.seg{display:inline-flex;gap:6px;background:var(--card);border:1px solid var(--b);padding:4px;border-radius:14px;margin-bottom:14px;flex-wrap:wrap}
+.seg button{background:transparent;color:var(--m);padding:8px 14px}.seg button.on{background:var(--g);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lbl{font-size:.72rem;color:var(--m);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.tw{max-height:380px;overflow:auto;border:1px solid var(--b);border-radius:14px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:9px 10px;border-bottom:1px solid var(--b);text-align:left}
+th{position:sticky;top:0;background:var(--card);color:var(--m);font-size:.74rem;text-transform:uppercase;z-index:1}td.ta{font-size:1.2rem}td.ac{white-space:nowrap}td.ac button{padding:5px 9px;font-size:.76rem;margin-right:4px}
+code{background:var(--card);padding:2px 7px;border-radius:7px;border:1px solid var(--b)}
+.star{background:transparent;color:var(--m);padding:3px 7px;font-size:1rem}.star.on{color:#fbbf24}
+.empty{text-align:center;color:var(--m);padding:30px 14px}.empty i{display:block;font-size:2rem;font-style:normal;margin-bottom:6px}
+.hi{padding:12px;border:1px solid var(--b);border-radius:14px;margin-bottom:8px;background:var(--card);cursor:pointer;transition:.2s}.hi:hover{border-color:var(--a)}.hi small{color:var(--m)}.hi div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--b);font-size:.9rem}
+kbd{background:var(--card);border:1px solid var(--b);border-bottom-width:2px;border-radius:7px;padding:2px 8px;font-size:.78rem}
+[data-tip]{position:relative}[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#000;color:#fff;border:1px solid var(--b);padding:4px 9px;border-radius:8px;font-size:.7rem;white-space:nowrap;z-index:50;pointer-events:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:900;display:none;align-items:center;justify-content:center;padding:16px}.ov.on{display:flex;animation:in .2s}
+.modal{background:var(--card);border:1px solid var(--b);border-radius:20px;padding:22px;width:min(400px,100%);max-height:90vh;overflow:auto;box-shadow:0 0 50px rgba(59,130,246,.25)}
+.modal h3{margin:0 0 8px}.modal p{color:var(--m);font-size:.85rem}.modal input{width:100%;margin:6px 0}
+#toasts{position:fixed;right:14px;bottom:14px;z-index:1000;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 28px)}
+.toast{background:var(--card);border:1px solid var(--b);border-left:4px solid var(--a);border-radius:12px;padding:11px 14px;font-size:.84rem;box-shadow:0 8px 26px rgba(0,0,0,.4);animation:in .25s}.toast.ok{border-left-color:var(--ok)}.toast.err{border-left-color:var(--d)}
+.spin{width:14px;height:14px;border:2px solid var(--b);border-top-color:var(--a);border-radius:50%;animation:r .7s linear infinite;display:none}.spin.on{display:inline-block}@keyframes r{to{transform:rotate(360deg)}}
+#boot{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:2000;transition:opacity .4s}#boot .logo{width:60px;height:60px;animation:p 1.2s infinite}@keyframes p{50%{transform:scale(1.12)}}
+.hid{display:none!important}.note{font-size:.76rem;color:var(--m)}
+@media(max-width:820px){.app{grid-template-columns:1fr}
+aside{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;padding:6px;z-index:800;border-right:0;border-top:1px solid var(--b)}
+.brand,.sp,.credit{display:none}nav{display:flex;width:100%;gap:2px;overflow-x:auto}nav button{flex-direction:column;gap:2px;padding:7px 8px;font-size:.62rem;text-align:center;min-width:58px;justify-content:center}
+main{padding-bottom:90px}.grid2{grid-template-columns:1fr}.chips{margin-left:0}#toasts{bottom:78px}}
 </style>
-<!-- ================= FIREBASE (CLOUD SYNC ENABLED) ================= -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<!-- ===================================================================== -->
 </head>
 <body>
-
-<header>
-  <h1 id="logoClick" style="cursor:pointer; user-select:none;">Tamil Keyboard Mapper</h1>
-  <p>Fully offline · Custom key mapping · Live conversion &nbsp;|&nbsp; Project By :- <span class="credit">R.Rizwinth</span></p>
-  <p id="adminHint" style="font-size:0.75rem; color:var(--muted); opacity:0.6;">🔒 Memory Manager is admin-only</p>
-</header>
-
-<!-- Admin Password Modal -->
-<div id="adminModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center;">
-  <div class="card" style="max-width:340px; width:90%; text-align:center;">
-    <h2 style="justify-content:center;">🔐 Admin Access</h2>
-    <p style="color:var(--muted); font-size:0.85rem; margin-top:-6px;">Enter password to unlock Memory Manager</p>
-    <input type="password" id="adminPasswordInput" placeholder="Password" style="width:100%; margin:10px 0;">
-    <div class="btn-row" style="justify-content:center;">
-      <button id="adminSubmitBtn">Unlock</button>
-      <button class="secondary" id="adminCancelBtn">Cancel</button>
-    </div>
-    <p id="adminError" style="color:var(--danger); font-size:0.8rem; display:none;">Incorrect password.</p>
-  </div>
-</div>
-
-<div class="container">
-
-  <!-- Memory Manager (Admin Only) -->
-  <div class="card" id="memoryManagerCard" style="display:none;">
-    <h2>🧠 Memory Manager <span class="count-badge" id="mapCount">0 mappings</span>
-      <button class="ghost" id="lockAgainBtn" style="margin-left:auto; font-size:0.75rem; padding:6px 10px;">🔒 Lock</button>
-    </h2>
-    <div class="mapping-form">
-      <input type="text" id="englishInput" placeholder="English key (e.g. F)" maxlength="10">
-      <input type="text" id="tamilInput" placeholder="Tamil text (e.g. கு)">
-      <button id="saveMapBtn">➕ Add Mapping</button>
-      <button id="cancelEditBtn" class="secondary hidden-file" style="display:none;">✖ Cancel Edit</button>
-    </div>
-
-    <div class="toolbar" style="margin-top:16px;">
-      <input type="text" id="searchBox" placeholder="🔍 Search mappings...">
-      <div class="btn-row">
-        <button class="secondary" id="exportBtn">⬇ Export JSON</button>
-        <button class="secondary" id="importBtn">⬆ Import JSON</button>
-        <input type="file" id="importFile" accept=".json" class="hidden-file">
-        <button class="danger" id="clearAllBtn">🗑 Delete All</button>
-        <button class="secondary" id="cloudSaveBtn" title="Requires Firebase setup">☁ Save to Cloud</button>
-        <button class="secondary" id="cloudLoadBtn" title="Requires Firebase setup">☁ Load from Cloud</button>
-      </div>
-    </div>
-    <p id="cloudStatus" style="font-size:0.75rem; color:var(--muted); margin:6px 0 0;"></p>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>English Key</th><th>Tamil Text</th><th>Actions</th></tr>
-        </thead>
-        <tbody id="mapTableBody"></tbody>
-      </table>
-      <div id="emptyMsg" class="empty-msg" style="display:none;">No mappings yet. Add your first mapping above.</div>
+<div id="boot"><div class="logo">த</div></div>
+<div class="app">
+<aside>
+  <div class="brand" id="logoClick"><div class="logo">த</div><div><b>Tamil Keyboard<br>Mapper</b><small>by R.Rizwinth</small></div></div>
+  <nav id="nav">
+    <button data-v="convert" class="on">🔤 <span>Converter</span></button>
+    <button data-v="manager" id="navManager" class="hid">🧠 <span>Memory</span></button>
+    <button data-v="history">🕘 <span>History</span></button>
+    <button data-v="favs">⭐ <span>Favorites</span></button>
+    <button data-v="settings">⚙️ <span>Settings</span></button>
+    <button data-v="keys">⌨️ <span>Shortcuts</span></button>
+  </nav>
+  <div class="sp"></div>
+  <div class="credit">Project by <span>R.Rizwinth</span></div>
+</aside>
+<main>
+  <div class="top">
+    <div><h1>Tamil Keyboard Mapper</h1><p>Type Smarter. Convert Faster.</p></div>
+    <div class="chips">
+      <span class="chip"><span class="dot" id="onDot"></span><span id="onTxt">Online</span></span>
+      <span class="chip" id="modeChip">English → Tamil</span>
+      <button class="s" id="themeBtn" data-tip="Toggle theme (Alt+T)">🌓</button>
     </div>
   </div>
+  <div class="stats">
+    <div class="stat"><small>Total mappings</small><b id="stTotal">0</b></div>
+    <div class="stat"><small>Favorites</small><b id="stFav">0</b></div>
+    <div class="stat"><small>Longest key</small><b id="stLong">0</b></div>
+    <div class="stat"><small>Unique Tamil outputs</small><b id="stUniq">0</b></div>
+    <div class="stat"><small>Last cloud sync</small><b id="stSync" style="font-size:.9rem">Never</b></div>
+  </div>
 
-  <!-- Converter -->
-  <div class="card">
+  <section class="view on" id="v-convert"><div class="card">
     <h2>🔤 Live Converter</h2>
-    <div class="mode-toggle" style="margin-bottom:14px;">
-      <button id="modeEnToTa" class="active">English → Tamil</button>
-      <button id="modeTaToEn">Tamil → English</button>
-    </div>
-
-    <div class="convert-grid">
-      <div>
-        <div class="panel-label" id="inputLabel">Type English</div>
-        <textarea id="inputText" placeholder="Start typing here..."></textarea>
-        <div class="btn-row">
-          <button class="secondary" id="pasteBtn">📋 Paste</button>
-          <button class="ghost" id="clearInputBtn">🧹 Clear</button>
-        </div>
-      </div>
-      <div>
-        <div class="panel-label" id="outputLabel">Tamil Output</div>
+    <div class="seg"><button id="modeEnToTa" class="on">English → Tamil</button><button id="modeTaToEn">Tamil → English</button></div>
+    <button class="s" id="swapBtn" data-tip="Swap mode (Alt+M)" style="margin:0 0 14px 6px">⇄ Swap</button>
+    <div class="grid2">
+      <div><div class="lbl"><span id="inputLabel">Type English</span><span id="inCount">0 chars · 0 words</span></div>
+        <textarea id="inputText" placeholder="Start typing here..." spellcheck="false"></textarea>
+        <div class="row mt"><button class="s" id="pasteBtn">📋 Paste</button><button class="g" id="clearInputBtn">🧹 Clear</button></div></div>
+      <div><div class="lbl"><span id="outputLabel">Tamil Output</span><span id="outCount">0 chars · 0 words</span></div>
         <textarea id="outputText" placeholder="Converted text appears here..." readonly></textarea>
-        <div class="btn-row">
-          <button class="secondary" id="copyBtn">📄 Copy</button>
-          <button class="secondary" id="downloadBtn">⬇ Download Text</button>
-          <button class="ghost" id="clearOutputBtn">🧹 Clear</button>
-        </div>
-      </div>
-    </div>
-  </div>
+        <div class="row mt"><button class="s" id="copyBtn" data-tip="Alt+C">📄 Copy</button><button class="s" id="downloadBtn" data-tip="Alt+D">⬇ Download TXT</button><button class="g" id="clearOutputBtn">🧹 Clear</button></div></div>
+    </div></div></section>
 
-</div>
+  <section class="view" id="v-manager"><div class="card">
+    <h2>🧠 Memory Manager <span class="chip" id="mapCount">0</span><span class="chip" id="adminChip"></span>
+      <button class="g" id="lockBtn" style="margin-left:auto">🔒 Sign out</button></h2>
+    <div class="row"><input type="text" id="englishInput" placeholder="English key (e.g. F)" maxlength="10" style="width:150px"><input type="text" id="tamilInput" placeholder="Tamil (e.g. கு)" style="width:170px;font-size:1.1rem">
+      <button id="saveMapBtn">➕ Add Mapping</button><button class="s hid" id="cancelEditBtn">✖ Cancel</button></div>
+    <div class="row mt"><input type="text" id="searchBox" placeholder="🔍 Search mappings..." style="flex:1;min-width:160px">
+      <select id="sortSel"><option value="added">Sort: Added</option><option value="en">English A–Z</option><option value="ta">Tamil A–Z</option><option value="len">Key length</option></select>
+      <select id="filterSel"><option value="all">All</option><option value="fav">Favorites</option><option value="single">Single-char keys</option><option value="multi">Multi-char keys</option></select></div>
+    <div class="row mt"><button class="s" id="exportBtn">⬇ Export JSON</button><button class="s" id="importBtn">⬆ Import JSON</button><input type="file" id="importFile" accept=".json" class="hid">
+      <button class="s" id="backupBtn">💾 Backup</button><button class="s" id="restoreBtn">♻ Restore backup</button><button class="s" id="defaultsBtn">↺ Defaults</button>
+      <button class="s" id="cloudSaveBtn">☁ Save to Cloud</button><button class="s" id="cloudLoadBtn">☁ Load from Cloud</button><button class="d" id="clearAllBtn">🗑 Delete All</button><span class="spin" id="spin"></span></div>
+    <p class="note" id="cloudStatus"></p>
+    <div class="tw"><table><thead><tr><th>★</th><th>English</th><th>Tamil</th><th>Actions</th></tr></thead><tbody id="tbody"></tbody></table>
+    <div class="empty hid" id="emptyMap"><i>🗂️</i>No mappings found.</div></div></div></section>
 
-<footer>Everything runs locally in your browser — no internet required. &nbsp;•&nbsp; Project By :- R.Rizwinth</footer>
+  <section class="view" id="v-history"><div class="card"><h2>🕘 Recent Conversions <button class="d" id="clearHistBtn" style="margin-left:auto">Clear history</button></h2><div id="histList"></div></div></section>
+  <section class="view" id="v-favs"><div class="card"><h2>⭐ Favorite Mappings</h2><div id="favList" class="row"></div></div></section>
+  <section class="view" id="v-settings"><div class="card"><h2>⚙️ Settings</h2>
+    <div class="sw"><span>Theme</span><select id="setTheme"><option value="dark">Dark (AMOLED)</option><option value="light">Light</option></select></div>
+    <div class="sw"><span>Save conversion history</span><input type="checkbox" id="setHist"></div>
+    <div class="sw"><span>Output font size</span><select id="setFont"><option value="1">Normal</option><option value="1.25">Large</option><option value="1.5">Extra large</option></select></div>
+    <div class="sw"><span>One-click backup of mappings (downloads JSON)</span><button class="s" id="backupBtn2">💾 Backup</button></div>
+    <p class="note">Admin tools are opened by clicking the logo 12 times and signing in with Firebase Authentication.</p></div></section>
+  <section class="view" id="v-keys"><div class="card"><h2>⌨️ Keyboard Shortcuts</h2>
+    <div class="sw"><span>Copy output</span><kbd>Alt + C</kbd></div><div class="sw"><span>Download TXT</span><kbd>Alt + D</kbd></div>
+    <div class="sw"><span>Clear input &amp; output</span><kbd>Alt + X</kbd></div><div class="sw"><span>Swap conversion mode</span><kbd>Alt + M</kbd></div>
+    <div class="sw"><span>Toggle theme</span><kbd>Alt + T</kbd></div><div class="sw"><span>Focus input</span><kbd>Alt + I</kbd></div><div class="sw"><span>This guide</span><kbd>Alt + /</kbd></div></div></section>
+  <footer class="note" style="text-align:center">Works offline for conversion &amp; mappings · Cloud sync when online · Project by R.Rizwinth</footer>
+</main></div>
+
+<div class="ov" id="loginOv"><div class="modal"><h3>🔐 Admin Sign-in</h3><p>Sign in with your Firebase admin account.</p>
+  <input type="text" id="admEmail" placeholder="Email" autocomplete="username"><input type="password" id="admPass" placeholder="Password" autocomplete="current-password">
+  <p id="admErr" style="color:var(--d);display:none"></p><div class="row"><button id="admGo">Sign in</button><button class="s" id="admNo">Cancel</button></div></div></div>
+<div class="ov" id="confOv"><div class="modal"><h3 id="confT">Confirm</h3><p id="confM"></p><div class="row"><button class="d" id="confY">Yes, continue</button><button class="s" id="confN">Cancel</button></div></div></div>
+<div id="toasts"></div>
 
 <script>
+/* ===== Firestore rules to deploy (Firebase Console → Firestore → Rules) =====
+rules_version = '2';
+service cloud.firestore { match /databases/{db}/documents {
+  match /tamilKeyboard/mappings {
+    allow read: if true;
+    allow write: if request.auth != null && exists(/databases/$(db)/documents/admins/$(request.auth.uid));
+  }
+  match /admins/{uid} { allow read: if request.auth != null && request.auth.uid == uid; allow write: if false; }
+}}
+Create document admins/<your-uid> (any field) in the console to authorize yourself. */
 (function(){
-  const STORAGE_KEY = 'tamilKeyboardMappings';
-  let mappings = [];
-  let editingIndex = -1;
-  let mode = 'enToTa'; // or 'taToEn'
+'use strict';
+const $=id=>document.getElementById(id);
+const K={map:'tamilKeyboardMappings',fav:'tkm_fav',hist:'tkm_hist',theme:'tkm_theme',set:'tkm_settings',bak:'tkm_backup',sync:'tkm_lastsync'};
+let mappings=[],editingIndex=-1,mode='enToTa',favs=new Set(),history=[],isAdmin=false,histTimer;
+const settings=Object.assign({hist:true,font:'1'},JSON.parse(localStorage.getItem(K.set)||'{}'));
 
-  const els = {
-    englishInput: document.getElementById('englishInput'),
-    tamilInput: document.getElementById('tamilInput'),
-    saveMapBtn: document.getElementById('saveMapBtn'),
-    cancelEditBtn: document.getElementById('cancelEditBtn'),
-    searchBox: document.getElementById('searchBox'),
-    exportBtn: document.getElementById('exportBtn'),
-    importBtn: document.getElementById('importBtn'),
-    importFile: document.getElementById('importFile'),
-    clearAllBtn: document.getElementById('clearAllBtn'),
-    mapTableBody: document.getElementById('mapTableBody'),
-    emptyMsg: document.getElementById('emptyMsg'),
-    mapCount: document.getElementById('mapCount'),
-    modeEnToTa: document.getElementById('modeEnToTa'),
-    modeTaToEn: document.getElementById('modeTaToEn'),
-    inputText: document.getElementById('inputText'),
-    outputText: document.getElementById('outputText'),
-    inputLabel: document.getElementById('inputLabel'),
-    outputLabel: document.getElementById('outputLabel'),
-    pasteBtn: document.getElementById('pasteBtn'),
-    copyBtn: document.getElementById('copyBtn'),
-    downloadBtn: document.getElementById('downloadBtn'),
-    clearInputBtn: document.getElementById('clearInputBtn'),
-    clearOutputBtn: document.getElementById('clearOutputBtn'),
-  };
+const DEFAULT_MAPPINGS=[
+{english:'a',tamil:'ய'},{english:'A',tamil:'யு'},{english:'b',tamil:'டி'},{english:'B',tamil:'டீ'},{english:'c',tamil:'உ'},{english:'C',tamil:'ஊ'},{english:'d',tamil:'ன'},{english:'D',tamil:'னு'},{english:'e',tamil:'ந'},{english:'E',tamil:'நு'},{english:'f',tamil:'க'},{english:'F',tamil:'கு'},{english:'g',tamil:'ப'},{english:'G',tamil:'பு'},{english:'h',tamil:'ா'},{english:'H',tamil:'ர்'},{english:'i',tamil:'ை'},{english:'I',tamil:'ஐ'},{english:'j',tamil:'த'},{english:'J',tamil:'து'},{english:'k',tamil:'ம'},{english:'K',tamil:'மு'},{english:'l',tamil:'ட'},{english:'L',tamil:'டு'},{english:'m',tamil:'அ'},{english:'M',tamil:'ஆ'},{english:'n',tamil:'ெ'},{english:'N',tamil:'ே'},{english:'o',tamil:'ழ'},{english:'O',tamil:'ழு'},{english:'p',tamil:'ி'},{english:'P',tamil:'ீ'},{english:'q',tamil:'ங'},{english:'Q',tamil:'ஞ'},{english:'r',tamil:'ச'},{english:'R',tamil:'சு'},{english:'s',tamil:'ள'},{english:'S',tamil:'ளு'},{english:'t',tamil:'வ'},{english:'T',tamil:'வு'},{english:'u',tamil:'ர'},{english:'U',tamil:'ரு'},{english:'v',tamil:'எ'},{english:'V',tamil:'ஏ'},{english:'w',tamil:'ற'},{english:'W',tamil:'று'},{english:'x',tamil:'ஒ'},{english:'X',tamil:'ஓ'},{english:'y',tamil:'ல'},{english:'Y',tamil:'லு'},{english:'z',tamil:'ண'},{english:'Z',tamil:'ணு'},{english:'1',tamil:'1'},{english:'!',tamil:'!'},{english:'2',tamil:'2'},{english:'@',tamil:'@'},{english:'3',tamil:'3'},{english:'#',tamil:'சூ'},{english:'4',tamil:'4'},{english:'$',tamil:'கூ'},{english:'5',tamil:'5'},{english:'%',tamil:'மூ'},{english:'6',tamil:'6'},{english:'^',tamil:'டூ'},{english:'7',tamil:'7'},{english:'&',tamil:'ரூ'},{english:'8',tamil:'8'},{english:'*',tamil:'ழூ'},{english:'9',tamil:'9'},{english:'(',tamil:'('},{english:'0',tamil:'0'},{english:')',tamil:')'},{english:';',tamil:'்'},{english:':',tamil:':'},{english:'[',tamil:'ஐ'},{english:']',tamil:'ஸ'},{english:'\\\\',tamil:'ஷ'},{english:'/',tamil:'ஃ'},{english:',',tamil:'இ'},{english:'=',tamil:'ஸ்ரீ'}];
 
-  // ---------- Default Seed Mappings (used only if no saved data exists) ----------
-  const DEFAULT_MAPPINGS = [
-    {english:'a', tamil:'ய'}, {english:'A', tamil:'யு'}, {english:'b', tamil:'டி'},
-    {english:'B', tamil:'டீ'}, {english:'c', tamil:'உ'}, {english:'C', tamil:'ஊ'},
-    {english:'d', tamil:'ன'}, {english:'D', tamil:'னு'}, {english:'e', tamil:'ந'},
-    {english:'E', tamil:'நு'}, {english:'f', tamil:'க'}, {english:'F', tamil:'கு'},
-    {english:'g', tamil:'ப'}, {english:'G', tamil:'பு'}, {english:'h', tamil:'ா'},
-    {english:'H', tamil:'ர்'}, {english:'i', tamil:'ை'}, {english:'I', tamil:'ஐ'},
-    {english:'j', tamil:'த'}, {english:'J', tamil:'து'}, {english:'k', tamil:'ம'},
-    {english:'K', tamil:'மு'}, {english:'l', tamil:'ட'}, {english:'L', tamil:'டு'},
-    {english:'m', tamil:'அ'}, {english:'M', tamil:'ஆ'}, {english:'n', tamil:'ெ'},
-    {english:'N', tamil:'ே'}, {english:'o', tamil:'ழ'}, {english:'O', tamil:'ழு'},
-    {english:'p', tamil:'ி'}, {english:'P', tamil:'ீ'}, {english:'q', tamil:'ங'},
-    {english:'Q', tamil:'ஞ'}, {english:'r', tamil:'ச'}, {english:'R', tamil:'சு'},
-    {english:'s', tamil:'ள'}, {english:'S', tamil:'ளு'}, {english:'t', tamil:'வ'},
-    {english:'T', tamil:'வு'}, {english:'u', tamil:'ர'}, {english:'U', tamil:'ரு'},
-    {english:'v', tamil:'எ'}, {english:'V', tamil:'ஏ'}, {english:'w', tamil:'ற'},
-    {english:'W', tamil:'று'}, {english:'x', tamil:'ஒ'}, {english:'X', tamil:'ஓ'},
-    {english:'y', tamil:'ல'}, {english:'Y', tamil:'லு'}, {english:'z', tamil:'ண'},
-    {english:'Z', tamil:'ணு'}, {english:'1', tamil:'1'}, {english:'!', tamil:'!'},
-    {english:'2', tamil:'2'}, {english:'@', tamil:'@'}, {english:'3', tamil:'3'},
-    {english:'#', tamil:'சூ'}, {english:'4', tamil:'4'}, {english:'$', tamil:'கூ'},
-    {english:'5', tamil:'5'}, {english:'%', tamil:'மூ'}, {english:'6', tamil:'6'},
-    {english:'^', tamil:'டூ'}, {english:'7', tamil:'7'}, {english:'&', tamil:'ரூ'},
-    {english:'8', tamil:'8'}, {english:'*', tamil:'ழூ'}, {english:'9', tamil:'9'},
-    {english:'(', tamil:'('}, {english:'0', tamil:'0'}, {english:')', tamil:')'},
-    {english:';', tamil:'்'}, {english:':', tamil:':'}, {english:'[', tamil:'ஐ'},
-    {english:']', tamil:'ஸ'}, {english:'\\\\', tamil:'ஷ'}, {english:'/', tamil:'ஃ'},
-    {english:',', tamil:'இ'}, {english:'=', tamil:'ஸ்ரீ'}
-  ];
+/* ---------- helpers ---------- */
+const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+function toast(msg,type){const t=document.createElement('div');t.className='toast '+(type||'');t.textContent=msg;$('toasts').appendChild(t);setTimeout(()=>{t.style.opacity=0;t.style.transition='.3s';setTimeout(()=>t.remove(),300)},3200)}
+function confirmBox(title,msg){return new Promise(res=>{$('confT').textContent=title;$('confM').textContent=msg;$('confOv').classList.add('on');
+  const done=v=>{$('confOv').classList.remove('on');$('confY').onclick=$('confN').onclick=null;res(v)};$('confY').onclick=()=>done(true);$('confN').onclick=()=>done(false)})}
+const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Storage error: '+e.message,'err')}};
+const counts=s=>`${s.length} chars · ${(s.trim()?s.trim().split(/\s+/).length:0)} words`;
+const validMap=a=>Array.isArray(a)?a.filter(d=>d&&typeof d.english==='string'&&typeof d.tamil==='string'&&d.english):[];
+function download(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u)}
 
-  // ---------- Storage ----------
-  function loadMappings(){
-    try{
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if(raw === null){
-        // first-ever load: seed with defaults
-        mappings = DEFAULT_MAPPINGS.slice();
-        saveMappings();
-      } else {
-        mappings = JSON.parse(raw);
-        if(!Array.isArray(mappings)) mappings = [];
-      }
-    }catch(e){
-      mappings = [];
-    }
-  }
-  function saveMappings(){
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(mappings));
-  }
+/* ---------- storage (backward compatible key) ---------- */
+function loadMappings(){
+  try{const raw=localStorage.getItem(K.map);
+    if(raw===null){mappings=DEFAULT_MAPPINGS.slice();saveMappings()}
+    else{mappings=JSON.parse(raw);if(!Array.isArray(mappings))mappings=[]}}catch(e){mappings=[]}
+  favs=new Set(jget(K.fav,[]));history=jget(K.hist,[]);
+}
+function saveMappings(){jset(K.map,mappings)}
 
-  // ---------- Render Table ----------
-  function renderTable(filter){
-    const term = (filter||'').trim().toLowerCase();
-    const list = mappings
-      .map((m, idx) => ({...m, idx}))
-      .filter(m => !term || m.english.toLowerCase().includes(term) || m.tamil.includes(term));
+/* ---------- conversion (original longest-match algorithm) ---------- */
+function buildEnToTaMap(){const map={};mappings.forEach(m=>{map[m.english]=m.tamil});return map}
+function buildTaToEnMap(){const map={};mappings.forEach(m=>{if(!(m.tamil in map))map[m.tamil]=m.english});return map}
+function convertWith(map,text){
+  const keys=Object.keys(map).sort((a,b)=>b.length-a.length);
+  if(keys.length===0)return text;
+  let result='',i=0;
+  while(i<text.length){let matched=false;
+    for(const k of keys){if(k.length&&text.substr(i,k.length)===k){result+=map[k];i+=k.length;matched=true;break}}
+    if(!matched){result+=text[i];i+=1}}
+  return result;
+}
+const convertEnglishToTamil=t=>convertWith(buildEnToTaMap(),t);
+const convertTamilToEnglish=t=>convertWith(buildTaToEnMap(),t);
+function convertText(){
+  const i=$('inputText').value;
+  $('outputText').value=mode==='enToTa'?convertEnglishToTamil(i):convertTamilToEnglish(i);
+  $('inCount').textContent=counts(i);$('outCount').textContent=counts($('outputText').value);
+  clearTimeout(histTimer);if(i.trim()&&settings.hist)histTimer=setTimeout(pushHistory,1800);
+}
+function setMode(m){mode=m;const e=m==='enToTa';
+  $('modeEnToTa').classList.toggle('on',e);$('modeTaToEn').classList.toggle('on',!e);
+  $('inputLabel').textContent=e?'Type English':'Type Tamil';$('outputLabel').textContent=e?'Tamil Output':'English Output';
+  $('modeChip').textContent=e?'English → Tamil':'Tamil → English';convertText()}
 
-    els.mapTableBody.innerHTML = '';
-    if(list.length === 0){
-      els.emptyMsg.style.display = 'block';
-    } else {
-      els.emptyMsg.style.display = 'none';
-      list.forEach(m => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><code>${escapeHtml(m.english)}</code></td>
-          <td class="tamil-cell">${escapeHtml(m.tamil)}</td>
-          <td class="actions-cell">
-            <button class="secondary edit-btn" data-idx="${m.idx}">✏ Edit</button>
-            <button class="danger del-btn" data-idx="${m.idx}">🗑 Delete</button>
-          </td>`;
-        els.mapTableBody.appendChild(tr);
-      });
-    }
-    els.mapCount.textContent = `${mappings.length} mapping${mappings.length===1?'':'s'}`;
+/* ---------- history ---------- */
+function pushHistory(){const i=$('inputText').value,o=$('outputText').value;if(!i.trim())return;
+  if(history[0]&&history[0].i===i&&history[0].mode===mode)return;
+  history.unshift({i,o,mode,t:Date.now()});history=history.slice(0,30);jset(K.hist,history);renderHistory()}
+function renderHistory(){const L=$('histList');L.innerHTML='';
+  if(!history.length){L.innerHTML='<div class="empty"><i>🕘</i>No conversions yet. Start typing in the converter.</div>';return}
+  history.forEach(h=>{const d=document.createElement('div');d.className='hi';
+    d.innerHTML=`<small>${new Date(h.t).toLocaleString()} · ${h.mode==='enToTa'?'EN → TA':'TA → EN'}</small><div>${esc(h.i)}</div><div style="color:var(--a)">${esc(h.o)}</div>`;
+    d.onclick=()=>{setMode(h.mode);$('inputText').value=h.i;convertText();show('convert');toast('Restored from history')};L.appendChild(d)})}
 
-    els.mapTableBody.querySelectorAll('.edit-btn').forEach(btn=>{
-      btn.addEventListener('click', ()=> startEdit(parseInt(btn.dataset.idx)));
-    });
-    els.mapTableBody.querySelectorAll('.del-btn').forEach(btn=>{
-      btn.addEventListener('click', ()=> deleteMapping(parseInt(btn.dataset.idx)));
-    });
-  }
+/* ---------- stats / favorites ---------- */
+function renderStats(){$('stTotal').textContent=mappings.length;$('stFav').textContent=[...favs].filter(k=>mappings.some(m=>m.english===k)).length;
+  $('stLong').textContent=mappings.reduce((a,m)=>Math.max(a,m.english.length),0);$('stUniq').textContent=new Set(mappings.map(m=>m.tamil)).size;
+  const s=localStorage.getItem(K.sync);$('stSync').textContent=s?new Date(+s).toLocaleString():'Never';$('mapCount').textContent=mappings.length+' mappings'}
+function renderFavs(){const L=$('favList');L.innerHTML='';const f=mappings.filter(m=>favs.has(m.english));
+  if(!f.length){L.innerHTML='<div class="empty" style="width:100%"><i>⭐</i>No favorites yet. Star mappings in the Memory Manager.</div>';return}
+  f.forEach(m=>{const c=document.createElement('span');c.className='chip';c.style.fontSize='1rem';c.innerHTML=`<code>${esc(m.english)}</code> → ${esc(m.tamil)}`;L.appendChild(c)})}
+function toggleFav(k){favs.has(k)?favs.delete(k):favs.add(k);jset(K.fav,[...favs]);renderTable();renderStats();renderFavs()}
 
-  function escapeHtml(str){
-    const d = document.createElement('div');
-    d.textContent = str;
-    return d.innerHTML;
-  }
+/* ---------- table ---------- */
+function renderTable(){
+  if(!isAdmin)return;
+  const term=$('searchBox').value.trim().toLowerCase(),f=$('filterSel').value,s=$('sortSel').value;
+  let list=mappings.map((m,idx)=>({...m,idx})).filter(m=>(!term||m.english.toLowerCase().includes(term)||m.tamil.includes(term))&&
+    (f==='all'||(f==='fav'&&favs.has(m.english))||(f==='single'&&m.english.length===1)||(f==='multi'&&m.english.length>1)));
+  if(s==='en')list.sort((a,b)=>a.english.localeCompare(b.english));
+  if(s==='ta')list.sort((a,b)=>a.tamil.localeCompare(b.tamil));
+  if(s==='len')list.sort((a,b)=>b.english.length-a.english.length);
+  const tb=$('tbody');tb.innerHTML='';$('emptyMap').classList.toggle('hid',list.length>0);
+  list.forEach(m=>{const tr=document.createElement('tr');
+    tr.innerHTML=`<td><button class="star ${favs.has(m.english)?'on':''}" data-f="${m.idx}">★</button></td><td><code>${esc(m.english)}</code></td><td class="ta">${esc(m.tamil)}</td>
+    <td class="ac"><button class="s" data-e="${m.idx}">✏ Edit</button><button class="d" data-x="${m.idx}">🗑</button></td>`;tb.appendChild(tr)})}
+$('tbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.f!==undefined)toggleFav(mappings[+b.dataset.f].english);
+  if(b.dataset.e!==undefined)startEdit(+b.dataset.e);if(b.dataset.x!==undefined)deleteMapping(+b.dataset.x)});
+function refreshAll(){saveMappings();renderTable();renderStats();renderFavs();convertText()}
 
-  // ---------- CRUD ----------
-  function addOrUpdateMapping(){
-    const english = els.englishInput.value;
-    const tamil = els.tamilInput.value;
-    if(!english || !tamil){
-      alert('Please fill both English key and Tamil text.');
-      return;
-    }
-    if(editingIndex >= 0){
-      mappings[editingIndex] = {english, tamil};
-      editingIndex = -1;
-      els.saveMapBtn.textContent = '➕ Add Mapping';
-      els.cancelEditBtn.style.display = 'none';
-    } else {
-      // prevent exact duplicate english key
-      const dupIdx = mappings.findIndex(m => m.english === english);
-      if(dupIdx >= 0){
-        if(!confirm(`"${english}" already exists (→ ${mappings[dupIdx].tamil}). Overwrite it?`)){
-          return;
-        }
-        mappings[dupIdx] = {english, tamil};
-      } else {
-        mappings.push({english, tamil});
-      }
-    }
-    saveMappings();
-    els.englishInput.value = '';
-    els.tamilInput.value = '';
-    els.englishInput.focus();
-    renderTable(els.searchBox.value);
-    convertText();
-  }
+/* ---------- CRUD (admin only) ---------- */
+function needAdmin(){if(!isAdmin){toast('Admin sign-in required','err');return true}return false}
+async function addOrUpdateMapping(){
+  if(needAdmin())return;
+  const english=$('englishInput').value,tamil=$('tamilInput').value;
+  if(!english||!tamil){toast('Fill both English key and Tamil text','err');return}
+  if(editingIndex>=0){mappings[editingIndex]={english,tamil};cancelEdit(true);toast('Mapping updated','ok')}
+  else{const d=mappings.findIndex(m=>m.english===english);
+    if(d>=0){if(!await confirmBox('Overwrite?',`"${english}" already exists (→ ${mappings[d].tamil}). Overwrite it?`))return;mappings[d]={english,tamil}}
+    else mappings.push({english,tamil});toast('Mapping saved','ok')}
+  $('englishInput').value='';$('tamilInput').value='';$('englishInput').focus();refreshAll()}
+function startEdit(i){const m=mappings[i];if(!m)return;$('englishInput').value=m.english;$('tamilInput').value=m.tamil;editingIndex=i;
+  $('saveMapBtn').textContent='💾 Update Mapping';$('cancelEditBtn').classList.remove('hid');$('englishInput').focus()}
+function cancelEdit(keep){editingIndex=-1;if(!keep){$('englishInput').value='';$('tamilInput').value=''}
+  $('saveMapBtn').textContent='➕ Add Mapping';$('cancelEditBtn').classList.add('hid')}
+async function deleteMapping(i){if(needAdmin())return;if(!await confirmBox('Delete mapping?',`Remove "${mappings[i].english}" → "${mappings[i].tamil}"?`))return;
+  mappings.splice(i,1);cancelEdit();refreshAll();toast('Mapping deleted')}
+async function clearAll(){if(needAdmin()||!mappings.length)return;if(!await confirmBox('Delete ALL mappings?','This cannot be undone. Consider a backup first.'))return;mappings=[];refreshAll();toast('All mappings deleted')}
+async function restoreDefaults(){if(needAdmin())return;if(!await confirmBox('Restore defaults?','Replaces all current mappings with the original defaults.'))return;mappings=DEFAULT_MAPPINGS.slice();refreshAll();toast('Defaults restored','ok')}
 
-  function startEdit(idx){
-    const m = mappings[idx];
-    if(!m) return;
-    els.englishInput.value = m.english;
-    els.tamilInput.value = m.tamil;
-    editingIndex = idx;
-    els.saveMapBtn.textContent = '💾 Update Mapping';
-    els.cancelEditBtn.style.display = 'inline-block';
-    els.englishInput.focus();
-  }
+/* ---------- import / export / backup ---------- */
+const exportMappings=()=>{download('tamil-keyboard-mappings.json',JSON.stringify(mappings,null,2),'application/json');toast('Exported','ok')};
+function importMappings(file){const r=new FileReader();r.onerror=()=>toast('Could not read file','err');
+  r.onload=async e=>{try{const valid=validMap(JSON.parse(e.target.result));if(!valid.length){toast('No valid mappings in file','err');return}
+    const merge=await confirmBox('Merge or replace?',`Found ${valid.length} mappings. "Yes" MERGES with existing; Cancel aborts.`);if(!merge)return;
+    valid.forEach(v=>{const i=mappings.findIndex(m=>m.english===v.english);const n={english:v.english,tamil:v.tamil};i>=0?mappings[i]=n:mappings.push(n)});
+    refreshAll();toast('Import successful','ok')}catch(err){toast('Invalid JSON file','err')}};r.readAsText(file)}
+function backup(){jset(K.bak,{t:Date.now(),data:mappings});download('tamil-mappings-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(mappings,null,2),'application/json');toast('Backup saved & downloaded','ok')}
+async function restoreBackup(){if(needAdmin())return;const b=jget(K.bak,null);if(!b||!validMap(b.data).length){toast('No backup found on this device','err');return}
+  if(!await confirmBox('Restore backup?','Restore the backup from '+new Date(b.t).toLocaleString()+'? Current mappings will be replaced.'))return;
+  mappings=validMap(b.data);refreshAll();toast('Backup restored','ok')}
 
-  function cancelEdit(){
-    editingIndex = -1;
-    els.englishInput.value = '';
-    els.tamilInput.value = '';
-    els.saveMapBtn.textContent = '➕ Add Mapping';
-    els.cancelEditBtn.style.display = 'none';
-  }
+/* ---------- Firebase ---------- */
+const firebaseConfig={apiKey:"AIzaSyBlYJQZ1g6pXYkYWj-fbksuORtrXN35anI",authDomain:"lithesh-9aa48.firebaseapp.com",projectId:"lithesh-9aa48",storageBucket:"lithesh-9aa48.firebasestorage.app",messagingSenderId:"64335527807",appId:"1:64335527807:web:fd60b53b23163cf0ffe44a",measurementId:"G-5NRWYBG2VP"};
+let auth=null,db=null;
+try{if(typeof firebase!=='undefined'){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore()}}catch(e){console.warn('Firebase unavailable',e)}
+const docRef=()=>db.collection('tamilKeyboard').doc('mappings');
+function busy(on){$('spin').classList.toggle('on',on);['cloudSaveBtn','cloudLoadBtn'].forEach(i=>$(i).disabled=on)}
+function cloudReady(){if(needAdmin())return false;if(!db){toast('Cloud unavailable (Firebase not loaded)','err');return false}
+  if(!navigator.onLine){toast('You are offline','err');return false}return true}
+async function cloudSave(){if(!cloudReady())return;busy(true);$('cloudStatus').textContent='Saving to cloud...';
+  try{await docRef().set({mappings,updatedAt:Date.now(),by:auth.currentUser.uid});const t=Date.now();localStorage.setItem(K.sync,t);
+    $('cloudStatus').textContent='✅ Saved to cloud · '+new Date(t).toLocaleString();toast('Saved to cloud','ok');renderStats()}
+  catch(err){$('cloudStatus').textContent='❌ Cloud save failed: '+err.message;toast('Cloud save failed','err')}busy(false)}
+async function cloudLoad(){if(!cloudReady())return;busy(true);$('cloudStatus').textContent='Loading from cloud...';
+  try{const s=await docRef().get();const data=s.exists?validMap(s.data().mappings):[];
+    if(!data.length){$('cloudStatus').textContent='ℹ No cloud data found yet.';toast('No cloud data yet')}
+    else if(await confirmBox('Replace local mappings?',`Cloud has ${data.length} mappings. Replace local data with it?`)){
+      mappings=data;localStorage.setItem(K.sync,Date.now());refreshAll();$('cloudStatus').textContent='✅ Loaded from cloud';toast('Loaded from cloud','ok')}
+    else $('cloudStatus').textContent=''}
+  catch(err){$('cloudStatus').textContent='❌ Cloud load failed: '+err.message;toast('Cloud load failed','err')}busy(false)}
 
-  function deleteMapping(idx){
-    if(!confirm('Delete this mapping?')) return;
-    mappings.splice(idx, 1);
-    saveMappings();
-    renderTable(els.searchBox.value);
-    convertText();
-  }
+/* ---------- admin auth ---------- */
+function setAdmin(user){isAdmin=!!user;$('navManager').classList.toggle('hid',!isAdmin);$('adminChip').textContent=user?(user.email||'admin'):'';
+  if(!isAdmin&&$('v-manager').classList.contains('on'))show('convert');renderTable()}
+if(auth)auth.onAuthStateChanged(setAdmin);
+let clicks=0,ct;$('logoClick').addEventListener('click',()=>{clicks++;clearTimeout(ct);ct=setTimeout(()=>clicks=0,3000);
+  if(clicks>=12){clicks=0;if(isAdmin)show('manager');else{$('admErr').style.display='none';$('admPass').value='';$('loginOv').classList.add('on');setTimeout(()=>$('admEmail').focus(),50)}}});
+async function adminLogin(){if(!auth){$('admErr').textContent='Authentication unavailable (offline?).';$('admErr').style.display='block';return}
+  $('admGo').disabled=true;try{await auth.signInWithEmailAndPassword($('admEmail').value.trim(),$('admPass').value);$('loginOv').classList.remove('on');show('manager');toast('Signed in','ok')}
+  catch(e){$('admErr').textContent='Sign-in failed: '+(e.code||e.message);$('admErr').style.display='block'}$('admGo').disabled=false}
+$('admGo').onclick=adminLogin;$('admNo').onclick=()=>$('loginOv').classList.remove('on');$('admPass').addEventListener('keydown',e=>{if(e.key==='Enter')adminLogin()});
+$('loginOv').addEventListener('click',e=>{if(e.target.id==='loginOv')$('loginOv').classList.remove('on')});
+$('lockBtn').onclick=async()=>{try{await auth.signOut()}catch(e){}setAdmin(null);toast('Signed out')};
 
-  function clearAll(){
-    if(mappings.length === 0) return;
-    if(!confirm('Delete ALL mappings? This cannot be undone.')) return;
-    mappings = [];
-    saveMappings();
-    renderTable('');
-    convertText();
-  }
+/* ---------- navigation / theme / settings ---------- */
+function show(v){if(v==='manager'&&!isAdmin)return;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='history')renderHistory();if(v==='favs')renderFavs();if(v==='manager')renderTable()}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem(K.theme,t);$('setTheme').value=t}
+function applySettings(){jset(K.set,settings);$('setHist').checked=settings.hist;$('setFont').value=settings.font;
+  $('outputText').style.fontSize=$('inputText').style.fontSize=settings.font+'rem'}
 
-  // ---------- Import / Export ----------
-  function exportMappings(){
-    const blob = new Blob([JSON.stringify(mappings, null, 2)], {type:'application/json'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'tamil-keyboard-mappings.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
+/* ---------- wiring ---------- */
+$('saveMapBtn').onclick=addOrUpdateMapping;$('cancelEditBtn').onclick=()=>cancelEdit();
+['searchBox'].forEach(i=>$(i).addEventListener('input',renderTable));$('sortSel').onchange=$('filterSel').onchange=renderTable;
+$('exportBtn').onclick=exportMappings;$('importBtn').onclick=()=>{if(!needAdmin())$('importFile').click()};
+$('importFile').onchange=e=>{if(e.target.files[0])importMappings(e.target.files[0]);e.target.value=''};
+$('clearAllBtn').onclick=clearAll;$('backupBtn').onclick=$('backupBtn2').onclick=backup;$('restoreBtn').onclick=restoreBackup;$('defaultsBtn').onclick=restoreDefaults;
+$('cloudSaveBtn').onclick=cloudSave;$('cloudLoadBtn').onclick=cloudLoad;
+$('modeEnToTa').onclick=()=>setMode('enToTa');$('modeTaToEn').onclick=()=>setMode('taToEn');
+$('swapBtn').onclick=()=>{const o=$('outputText').value;setMode(mode==='enToTa'?'taToEn':'enToTa');$('inputText').value=o;convertText()};
+$('inputText').addEventListener('input',convertText);
+$('pasteBtn').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('inputText').value+=t;convertText();toast('Pasted')}catch(e){toast('Clipboard blocked — paste with Ctrl+V','err')}};
+async function copyOut(){const v=$('outputText').value;if(!v){toast('Nothing to copy');return}
+  try{await navigator.clipboard.writeText(v)}catch(e){$('outputText').select();document.execCommand('copy')}toast('Copied to clipboard','ok')}
+function dlOut(){const v=$('outputText').value;if(!v){toast('Nothing to download');return}download('converted-text.txt',v,'text/plain;charset=utf-8');toast('Downloaded','ok')}
+$('copyBtn').onclick=copyOut;$('downloadBtn').onclick=dlOut;
+$('clearInputBtn').onclick=()=>{$('inputText').value='';convertText()};$('clearOutputBtn').onclick=()=>{$('outputText').value='';$('outCount').textContent=counts('')};
+$('clearHistBtn').onclick=async()=>{if(!history.length)return;if(await confirmBox('Clear history?','All recent conversions will be removed.')){history=[];jset(K.hist,history);renderHistory();toast('History cleared')}};
+$('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('setTheme').onchange=e=>setTheme(e.target.value);$('setHist').onchange=e=>{settings.hist=e.target.checked;applySettings()};$('setFont').onchange=e=>{settings.font=e.target.value;applySettings()};
+$('englishInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('tamilInput').focus()}});
+$('tamilInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addOrUpdateMapping()}});
+document.addEventListener('keydown',e=>{if(!e.altKey)return;const k=e.key.toLowerCase();
+  const m={c:copyOut,d:dlOut,x:()=>{$('inputText').value='';$('outputText').value='';convertText()},m:()=>$('swapBtn').click(),t:()=>$('themeBtn').click(),i:()=>{show('convert');$('inputText').focus()},'/':()=>show('keys')};
+  if(m[k]){e.preventDefault();m[k]()}});
+function net(){const on=navigator.onLine;$('onDot').classList.toggle('off',!on);$('onTxt').textContent=on?'Online':'Offline'}
+addEventListener('online',()=>{net();toast('Back online')});addEventListener('offline',()=>{net();toast('Offline — local mode active')});
+addEventListener('error',e=>console.error(e.message));
 
-  function importMappings(file){
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try{
-        const data = JSON.parse(e.target.result);
-        if(!Array.isArray(data)) throw new Error('Invalid format');
-        const valid = data.filter(d => d && typeof d.english === 'string' && typeof d.tamil === 'string');
-        if(valid.length === 0){
-          alert('No valid mappings found in file.');
-          return;
-        }
-        const mode = confirm(`Found ${valid.length} mappings. Click OK to MERGE with existing, or Cancel to REPLACE all.`);
-        if(mode){
-          valid.forEach(v => {
-            const idx = mappings.findIndex(m => m.english === v.english);
-            if(idx >= 0) mappings[idx] = v; else mappings.push(v);
-          });
-        } else {
-          mappings = valid;
-        }
-        saveMappings();
-        renderTable(els.searchBox.value);
-        convertText();
-        alert('Import successful!');
-      }catch(err){
-        alert('Failed to import: invalid JSON file.');
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  // ---------- Conversion ----------
-  function buildEnToTaMap(){
-    const map = {};
-    mappings.forEach(m => { map[m.english] = m.tamil; });
-    return map;
-  }
-  function buildTaToEnMap(){
-    const map = {};
-    mappings.forEach(m => { if(!(m.tamil in map)) map[m.tamil] = m.english; });
-    return map;
-  }
-
-  function convertEnglishToTamil(text){
-    const map = buildEnToTaMap();
-    const keys = Object.keys(map).sort((a,b)=> b.length - a.length);
-    if(keys.length === 0) return text;
-    let result = '';
-    let i = 0;
-    while(i < text.length){
-      let matched = false;
-      for(const k of keys){
-        if(k.length && text.substr(i, k.length) === k){
-          result += map[k];
-          i += k.length;
-          matched = true;
-          break;
-        }
-      }
-      if(!matched){
-        result += text[i];
-        i += 1;
-      }
-    }
-    return result;
-  }
-
-  function convertTamilToEnglish(text){
-    const map = buildTaToEnMap();
-    const keys = Object.keys(map).sort((a,b)=> b.length - a.length);
-    if(keys.length === 0) return text;
-    let result = '';
-    let i = 0;
-    while(i < text.length){
-      let matched = false;
-      for(const k of keys){
-        if(k.length && text.substr(i, k.length) === k){
-          result += map[k];
-          i += k.length;
-          matched = true;
-          break;
-        }
-      }
-      if(!matched){
-        result += text[i];
-        i += 1;
-      }
-    }
-    return result;
-  }
-
-  function convertText(){
-    const input = els.inputText.value;
-    if(mode === 'enToTa'){
-      els.outputText.value = convertEnglishToTamil(input);
-    } else {
-      els.outputText.value = convertTamilToEnglish(input);
-    }
-  }
-
-  function setMode(newMode){
-    mode = newMode;
-    if(mode === 'enToTa'){
-      els.modeEnToTa.classList.add('active');
-      els.modeTaToEn.classList.remove('active');
-      els.inputLabel.textContent = 'Type English';
-      els.outputLabel.textContent = 'Tamil Output';
-    } else {
-      els.modeTaToEn.classList.add('active');
-      els.modeEnToTa.classList.remove('active');
-      els.inputLabel.textContent = 'Type Tamil';
-      els.outputLabel.textContent = 'English Output';
-    }
-    convertText();
-  }
-
-  // ---------- Buttons ----------
-  els.saveMapBtn.addEventListener('click', addOrUpdateMapping);
-  els.cancelEditBtn.addEventListener('click', cancelEdit);
-  els.searchBox.addEventListener('input', () => renderTable(els.searchBox.value));
-  els.exportBtn.addEventListener('click', exportMappings);
-  els.importBtn.addEventListener('click', () => els.importFile.click());
-  els.importFile.addEventListener('change', (e) => {
-    if(e.target.files[0]) importMappings(e.target.files[0]);
-    e.target.value = '';
-  });
-  els.clearAllBtn.addEventListener('click', clearAll);
-
-  els.modeEnToTa.addEventListener('click', () => setMode('enToTa'));
-  els.modeTaToEn.addEventListener('click', () => setMode('taToEn'));
-
-  els.inputText.addEventListener('input', convertText);
-
-  els.pasteBtn.addEventListener('click', async () => {
-    try{
-      const text = await navigator.clipboard.readText();
-      els.inputText.value += text;
-      convertText();
-    }catch(e){
-      alert('Clipboard paste not available. Please paste manually with Ctrl+V.');
-    }
-  });
-
-  els.copyBtn.addEventListener('click', async () => {
-    try{
-      await navigator.clipboard.writeText(els.outputText.value);
-      els.copyBtn.textContent = '✅ Copied!';
-      setTimeout(()=> els.copyBtn.textContent = '📄 Copy', 1200);
-    }catch(e){
-      els.outputText.select();
-      document.execCommand('copy');
-    }
-  });
-
-  els.downloadBtn.addEventListener('click', () => {
-    const blob = new Blob([els.outputText.value], {type:'text/plain;charset=utf-8'});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'converted-text.txt';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  });
-
-  els.clearInputBtn.addEventListener('click', () => {
-    els.inputText.value = '';
-    convertText();
-  });
-  els.clearOutputBtn.addEventListener('click', () => {
-    els.outputText.value = '';
-  });
-
-  els.englishInput.addEventListener('keydown', (e) => {
-    if(e.key === 'Enter'){ e.preventDefault(); els.tamilInput.focus(); }
-  });
-  els.tamilInput.addEventListener('keydown', (e) => {
-    if(e.key === 'Enter'){ e.preventDefault(); addOrUpdateMapping(); }
-  });
-
-  // ---------- Admin Unlock ----------
-  const ADMIN_PASSWORD = 'Rizwinth';
-  const memoryManagerCard = document.getElementById('memoryManagerCard');
-  const adminModal = document.getElementById('adminModal');
-  const adminPasswordInput = document.getElementById('adminPasswordInput');
-  const adminSubmitBtn = document.getElementById('adminSubmitBtn');
-  const adminCancelBtn = document.getElementById('adminCancelBtn');
-  const adminError = document.getElementById('adminError');
-  const logoClick = document.getElementById('logoClick');
-  const lockAgainBtn = document.getElementById('lockAgainBtn');
-
-  let clickCount = 0;
-  let clickTimer = null;
-
-  logoClick.addEventListener('click', () => {
-    clickCount++;
-    clearTimeout(clickTimer);
-    clickTimer = setTimeout(() => { clickCount = 0; }, 3000); // reset if paused too long
-    if(clickCount >= 12){
-      clickCount = 0;
-      openAdminModal();
-    }
-  });
-
-  function openAdminModal(){
-    adminModal.style.display = 'flex';
-    adminError.style.display = 'none';
-    adminPasswordInput.value = '';
-    setTimeout(() => adminPasswordInput.focus(), 50);
-  }
-  function closeAdminModal(){
-    adminModal.style.display = 'none';
-  }
-
-  function trySubmitPassword(){
-    if(adminPasswordInput.value === ADMIN_PASSWORD){
-      memoryManagerCard.style.display = 'block';
-      closeAdminModal();
-      memoryManagerCard.scrollIntoView({behavior:'smooth', block:'start'});
-    } else {
-      adminError.style.display = 'block';
-      adminPasswordInput.value = '';
-      adminPasswordInput.focus();
-    }
-  }
-
-  adminSubmitBtn.addEventListener('click', trySubmitPassword);
-  adminCancelBtn.addEventListener('click', closeAdminModal);
-  adminPasswordInput.addEventListener('keydown', (e) => {
-    if(e.key === 'Enter'){ e.preventDefault(); trySubmitPassword(); }
-  });
-  adminModal.addEventListener('click', (e) => {
-    if(e.target === adminModal) closeAdminModal();
-  });
-  lockAgainBtn.addEventListener('click', () => {
-    memoryManagerCard.style.display = 'none';
-  });
-
-  // ================= FIREBASE (OPTIONAL CLOUD SYNC) =================
-  // 1. Uncomment the two <script> tags in <head> (search "FIREBASE").
-  // 2. Paste your Firebase project config below (from Firebase Console
-  //    → Project Settings → General → Your apps → SDK setup).
-  // 3. Uncomment the firebase.initializeApp(...) line and the two
-  //    cloudSave/cloudLoad function bodies further down.
-  // The app remains fully offline/local-storage based if this is left as-is.
-
-  // ================= FIREBASE (CLOUD SYNC ENABLED) =================
-  const firebaseConfig = {
-    apiKey: "AIzaSyBlYJQZ1g6pXYkYWj-fbksuORtrXN35anI",
-    authDomain: "lithesh-9aa48.firebaseapp.com",
-    projectId: "lithesh-9aa48",
-    storageBucket: "lithesh-9aa48.firebasestorage.app",
-    messagingSenderId: "64335527807",
-    appId: "1:64335527807:web:fd60b53b23163cf0ffe44a",
-    measurementId: "G-5NRWYBG2VP"
-  };
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
-  const CLOUD_DOC_PATH = 'tamilKeyboard/mappings'; // collection/document path
-
-  const cloudStatus = document.getElementById('cloudStatus');
-  const cloudSaveBtn = document.getElementById('cloudSaveBtn');
-  const cloudLoadBtn = document.getElementById('cloudLoadBtn');
-
-  async function cloudSave(){
-    try{
-      cloudStatus.textContent = 'Saving to cloud...';
-      const [col, doc] = CLOUD_DOC_PATH.split('/');
-      await db.collection(col).doc(doc).set({ mappings, updatedAt: Date.now() });
-      cloudStatus.textContent = '✅ Saved to cloud successfully.';
-    }catch(err){
-      cloudStatus.textContent = '❌ Cloud save failed: ' + err.message;
-    }
-  }
-
-  async function cloudLoad(){
-    try{
-      cloudStatus.textContent = 'Loading from cloud...';
-      const [col, doc] = CLOUD_DOC_PATH.split('/');
-      const snap = await db.collection(col).doc(doc).get();
-      if(snap.exists && Array.isArray(snap.data().mappings)){
-        if(confirm('Replace local mappings with cloud data?')){
-          mappings = snap.data().mappings;
-          saveMappings();
-          renderTable(els.searchBox.value);
-          convertText();
-          cloudStatus.textContent = '✅ Loaded from cloud successfully.';
-        }
-      } else {
-        cloudStatus.textContent = 'ℹ No cloud data found yet.';
-      }
-    }catch(err){
-      cloudStatus.textContent = '❌ Cloud load failed: ' + err.message;
-    }
-  }
-
-  cloudSaveBtn.addEventListener('click', cloudSave);
-  cloudLoadBtn.addEventListener('click', cloudLoad);
-  // ================= END FIREBASE SECTION =================
-
-  // ---------- Init ----------
-  loadMappings();
-  renderTable('');
-  setMode('enToTa');
+/* ---------- init ---------- */
+loadMappings();setTheme(localStorage.getItem(K.theme)||'dark');applySettings();net();
+renderStats();renderFavs();renderHistory();setMode('enToTa');
+setTimeout(()=>{const b=$('boot');b.style.opacity=0;setTimeout(()=>b.remove(),400)},350);
 })();
 </script>
-
 </body>
 </html>
